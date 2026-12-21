@@ -1,0 +1,5 @@
+secrets.yaml
+.esphome/
+__pycache__/
+tools/nextion-hmi-writer/
+*.log
