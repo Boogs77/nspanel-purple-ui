@@ -364,9 +364,30 @@ for i in range(LIGHTS):
     touch("Light %d button" % (i + 1), 1, "light%d" % i, toggle, internal=False)
 touch("All off button", 1, "light7", action("script.turn_on", "${scene_all_off}"), internal=False)
 
-for name, component, entity in (("night", "h_night", "${scene_night}"), ("day", "h_day", "${scene_day}"),
-                                ("all off", "h_alloff", "${scene_all_off}"), ("arriving", "h_arrive", "${scene_arriving}")):
-    touch("Scene " + name, 2, component, action("script.turn_on", entity), internal=False)
+# Without a code the panel may only act on the alarm when it is off or armed home/night: from
+# "away" a change of mode would open the way to disarm it. Scenes that touch the alarm are
+# skipped then, and only their lights run.
+def when(states, then, otherwise):
+    def block(actions):
+        return "".join("    " + line + "\n" for line in actions.splitlines())
+    test = " || ".join('s == "%s"' % x for x in states)
+    return ("      - if:\n          condition:\n            lambda: |-\n              auto s = id(alarm_state).state;\n"
+            "              return %s;\n          then:\n" % test + block(then) + "          else:\n" + block(otherwise))
+
+
+def lights(verb, numbers):
+    return "".join(action("homeassistant." + verb, "${light_%d}" % n) for n in numbers)
+
+
+SAFE = ("disarmed", "armed_home", "armed_night")
+NEED_CODE = '      - lambda: id(disp1).set_component_text_printf("page4.t_mode", "Code needed");\n'
+for name, component, entity, fallback in (
+        ("night", "h_night", "${scene_night}", lights("turn_off", range(1, 7))),
+        ("day", "h_day", "${scene_day}", lights("turn_off", range(1, 8))),
+        ("all off", "h_alloff", "${scene_all_off}", None),
+        ("arriving", "h_arrive", "${scene_arriving}", lights("turn_on", (5, 6)))):
+    run = action("script.turn_on", entity)
+    touch("Scene " + name, 2, component, when(SAFE, run, fallback) if fallback else run, internal=False)
 
 
 def step(sign):
@@ -385,10 +406,13 @@ for i, (name, service, data) in enumerate((
     extra = "".join("      " + line + "\n" for line in data.splitlines())
     touch("Climate mode " + name, 3, "h_m%d" % i, action(service, "${climate_entity}", extra))
 
-# No code is sent: the alarm panel must accept these actions without one.
-for name, component, service in (("home", "h_home", "alarm_arm_home"), ("night", "h_night", "alarm_arm_night"),
-                                 ("away", "h_away", "alarm_arm_away"), ("disarm", "h_disarm", "alarm_disarm")):
-    touch("Alarm " + name, 4, component, action("alarm_control_panel." + service, "${alarm_entity}"), internal=False)
+# No code is sent: the alarm panel must accept these actions without one. Arming home or night is
+# allowed only from a safe state, disarming only when armed home or night.
+for name, component, service, states in (("home", "h_home", "alarm_arm_home", SAFE), ("night", "h_night", "alarm_arm_night", SAFE),
+                                         ("away", "h_away", "alarm_arm_away", None),
+                                         ("disarm", "h_disarm", "alarm_disarm", ("armed_home", "armed_night"))):
+    run = action("alarm_control_panel." + service, "${alarm_entity}")
+    touch("Alarm " + name, 4, component, when(states, run, NEED_CODE) if states else run, internal=False)
 
 touch("Gate open", 5, "h_gate", action("homeassistant.turn_on", "${gate_switch}"), internal=False)
 touch("Intercom open gate", 5, "h_door", action("homeassistant.turn_on", "${gate_switch}"), internal=False)

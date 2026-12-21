@@ -832,19 +832,85 @@ binary_sensor:
     page_id: 2
     component_id: 1
     on_press:
-      - homeassistant.action:
-          action: script.turn_on
-          data:
-            entity_id: ${scene_night}
+      - if:
+          condition:
+            lambda: |-
+              auto s = id(alarm_state).state;
+              return s == "disarmed" || s == "armed_home" || s == "armed_night";
+          then:
+          - homeassistant.action:
+              action: script.turn_on
+              data:
+                entity_id: ${scene_night}
+          else:
+          - homeassistant.action:
+              action: homeassistant.turn_off
+              data:
+                entity_id: ${light_1}
+          - homeassistant.action:
+              action: homeassistant.turn_off
+              data:
+                entity_id: ${light_2}
+          - homeassistant.action:
+              action: homeassistant.turn_off
+              data:
+                entity_id: ${light_3}
+          - homeassistant.action:
+              action: homeassistant.turn_off
+              data:
+                entity_id: ${light_4}
+          - homeassistant.action:
+              action: homeassistant.turn_off
+              data:
+                entity_id: ${light_5}
+          - homeassistant.action:
+              action: homeassistant.turn_off
+              data:
+                entity_id: ${light_6}
   - platform: nextion
     name: Scene day
     page_id: 2
     component_id: 2
     on_press:
-      - homeassistant.action:
-          action: script.turn_on
-          data:
-            entity_id: ${scene_day}
+      - if:
+          condition:
+            lambda: |-
+              auto s = id(alarm_state).state;
+              return s == "disarmed" || s == "armed_home" || s == "armed_night";
+          then:
+          - homeassistant.action:
+              action: script.turn_on
+              data:
+                entity_id: ${scene_day}
+          else:
+          - homeassistant.action:
+              action: homeassistant.turn_off
+              data:
+                entity_id: ${light_1}
+          - homeassistant.action:
+              action: homeassistant.turn_off
+              data:
+                entity_id: ${light_2}
+          - homeassistant.action:
+              action: homeassistant.turn_off
+              data:
+                entity_id: ${light_3}
+          - homeassistant.action:
+              action: homeassistant.turn_off
+              data:
+                entity_id: ${light_4}
+          - homeassistant.action:
+              action: homeassistant.turn_off
+              data:
+                entity_id: ${light_5}
+          - homeassistant.action:
+              action: homeassistant.turn_off
+              data:
+                entity_id: ${light_6}
+          - homeassistant.action:
+              action: homeassistant.turn_off
+              data:
+                entity_id: ${light_7}
   - platform: nextion
     name: Scene all off
     page_id: 2
@@ -859,10 +925,25 @@ binary_sensor:
     page_id: 2
     component_id: 4
     on_press:
-      - homeassistant.action:
-          action: script.turn_on
-          data:
-            entity_id: ${scene_arriving}
+      - if:
+          condition:
+            lambda: |-
+              auto s = id(alarm_state).state;
+              return s == "disarmed" || s == "armed_home" || s == "armed_night";
+          then:
+          - homeassistant.action:
+              action: script.turn_on
+              data:
+                entity_id: ${scene_arriving}
+          else:
+          - homeassistant.action:
+              action: homeassistant.turn_on
+              data:
+                entity_id: ${light_5}
+          - homeassistant.action:
+              action: homeassistant.turn_on
+              data:
+                entity_id: ${light_6}
   - platform: nextion
     name: Climate minus
     page_id: 3
@@ -936,19 +1017,35 @@ binary_sensor:
     page_id: 4
     component_id: 3
     on_press:
-      - homeassistant.action:
-          action: alarm_control_panel.alarm_arm_home
-          data:
-            entity_id: ${alarm_entity}
+      - if:
+          condition:
+            lambda: |-
+              auto s = id(alarm_state).state;
+              return s == "disarmed" || s == "armed_home" || s == "armed_night";
+          then:
+          - homeassistant.action:
+              action: alarm_control_panel.alarm_arm_home
+              data:
+                entity_id: ${alarm_entity}
+          else:
+          - lambda: id(disp1).set_component_text_printf("page4.t_mode", "Code needed");
   - platform: nextion
     name: Alarm night
     page_id: 4
     component_id: 4
     on_press:
-      - homeassistant.action:
-          action: alarm_control_panel.alarm_arm_night
-          data:
-            entity_id: ${alarm_entity}
+      - if:
+          condition:
+            lambda: |-
+              auto s = id(alarm_state).state;
+              return s == "disarmed" || s == "armed_home" || s == "armed_night";
+          then:
+          - homeassistant.action:
+              action: alarm_control_panel.alarm_arm_night
+              data:
+                entity_id: ${alarm_entity}
+          else:
+          - lambda: id(disp1).set_component_text_printf("page4.t_mode", "Code needed");
   - platform: nextion
     name: Alarm away
     page_id: 4
@@ -963,10 +1060,18 @@ binary_sensor:
     page_id: 4
     component_id: 6
     on_press:
-      - homeassistant.action:
-          action: alarm_control_panel.alarm_disarm
-          data:
-            entity_id: ${alarm_entity}
+      - if:
+          condition:
+            lambda: |-
+              auto s = id(alarm_state).state;
+              return s == "armed_home" || s == "armed_night";
+          then:
+          - homeassistant.action:
+              action: alarm_control_panel.alarm_disarm
+              data:
+                entity_id: ${alarm_entity}
+          else:
+          - lambda: id(disp1).set_component_text_printf("page4.t_mode", "Code needed");
   - platform: nextion
     name: Gate open
     page_id: 5

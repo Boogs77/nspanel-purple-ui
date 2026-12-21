@@ -28,13 +28,20 @@ icon and texts only on the panel.*
 | 1 | Lights | seven light buttons with on/off icon, "All off" |
 | 2 | Scenes | Night, Day, All off, Arriving |
 | 3 | Climate | target and current temperature, -/+, Auto, Comfort, Eco, Off |
-| 4 | Alarm | state, Home, Night, Away, Disarm (no code) |
+| 4 | Alarm | state, Home, Night, Away, Disarm (no code, home/night only) |
 | 5 | House | gate, front door, windows, intercom |
 | 6 | Music | track, artist, transport and playlist touches (no button leads here) |
 | 7 | Energy | solar, home load, grid, battery |
 | 8, 9 | Notification, Alarm triggered | full screen with Ok |
 | 10 | Boot | shown until the API connects |
 | 11 | Weather | coloured icon, temperature, condition, feels like |
+
+## Alarm without a code
+
+The panel disarms only when the alarm is armed **home** or **night**. When it is armed away (or
+arming, pending or triggered) Home, Night and Disarm do nothing but show "Code needed", and the
+scenes that touch the alarm only switch their lights. This is a limit of the panel's buttons, not of
+Home Assistant: keep a code on the alarm itself. Compiled, **not tried on a panel**.
 
 ## Screen off
 
@@ -76,9 +83,9 @@ The mains voltage is inside the panel: switch it off at the breaker before mount
 ## Credits and rights
 
 - Base ESPHome firmware for the NSPanel hardware:
-  [marcfager/nspanel-mf](https://github.com/marcfager/nspanel-mf). **Its license has not been
-  checked: do it before making this repository public.**
+  [marcfager/nspanel-mf](https://github.com/marcfager/nspanel-mf). It has **no license**, so the
+  rights to it remain with its author.
 - `.HMI` reading and writing: nextion-hmi-writer (MIT), not included.
 - The `.HMI` and `.tft` embed bitmap fonts made from Arial and the pictures use Segoe UI and Arial,
-  both Microsoft fonts: check their terms before redistributing.
+  both Microsoft fonts: their terms apply to them.
 - No license is granted yet.
