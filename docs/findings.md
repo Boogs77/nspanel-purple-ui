@@ -1,6 +1,7 @@
 # Findings
 
-Observed on one Sonoff NSPanel EU (display firmware 48, ESPHome 2026.12, Nextion Editor 1.68.2).
+Observed on one Sonoff NSPanel EU (ESPHome 2026.12, Nextion Editor 1.68.2). The display reported
+firmware 48 before the interface was written and 128 afterwards.
 
 ## The display model decides whether a .tft is accepted
 

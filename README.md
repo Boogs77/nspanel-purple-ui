@@ -41,13 +41,13 @@ icon and texts only on the panel.*
 The panel disarms only when the alarm is armed **home** or **night**. When it is armed away (or
 arming, pending or triggered) Home, Night and Disarm do nothing but show "Code needed", and the
 scenes that touch the alarm only switch their lights. This is a limit of the panel's buttons, not of
-Home Assistant: keep a code on the alarm itself. Compiled, **not tried on a panel**.
+Home Assistant: keep a code on the alarm itself. Tried on the Italian version; this one is compiled only.
 
 ## Screen off
 
 The display switches off after **one minute** without touches and a touch wakes it on the **Home**
 page; it also starts on Home. The alarm screen stays lit, and a notification wakes the display.
-The timeout is `touch_sleep_timeout` in the YAML. Compiled, **not tried on a panel**.
+The timeout is `touch_sleep_timeout` in the YAML. Tried on the Italian version; this one is compiled only.
 
 ## Hardware
 
