@@ -36,6 +36,12 @@ icon and texts only on the panel.*
 | 10 | Boot | shown until the API connects |
 | 11 | Weather | coloured icon, temperature, condition, feels like |
 
+## Screen off
+
+The display switches off after **one minute** without touches and a touch wakes it on the **Home**
+page; it also starts on Home. The alarm screen stays lit, and a notification wakes the display.
+The timeout is `touch_sleep_timeout` in the YAML. Compiled, **not tried on a panel**.
+
 ## Hardware
 
 Sonoff NSPanel EU. Its display is a Nextion **NX4832F035_011** (Discovery series), used as 480x320.

@@ -89,6 +89,8 @@ api:
       variables:
         page: int
       then:
+        - lambda: id(disp1).sleep(false);
+        - delay: 500ms
         - lambda: id(disp1).send_command_printf("page %i", page);
         - script.execute: redraw
     - action: notification
@@ -96,6 +98,8 @@ api:
         header: string
         message: string
       then:
+        - lambda: id(disp1).sleep(false);
+        - delay: 500ms
         # a text can only be written while its page is on screen
         - lambda: |-
             id(disp1).send_command_printf("page 8");
@@ -111,6 +115,8 @@ api:
         - lambda: 'id(disp1).send_command_printf("%s", cmd.c_str());'
     - action: wakeup_screen
       then:
+        - lambda: id(disp1).sleep(false);
+        - delay: 500ms
         - lambda: id(disp1).send_command_printf("page 0");
         - script.execute: redraw
 
@@ -237,9 +243,16 @@ switch:
     restore_mode: RESTORE_DEFAULT_OFF
     optimistic: true
     on_turn_on:
+      # the alarm screen stays lit
+      - lambda: |-
+          id(disp1).set_touch_sleep_timeout(0);
+          id(disp1).sleep(false);
+      - delay: 500ms
       - lambda: id(disp1).send_command_printf("page 9");
     on_turn_off:
-      - lambda: id(disp1).send_command_printf("page 0");
+      - lambda: |-
+          id(disp1).set_touch_sleep_timeout(60);
+          id(disp1).send_command_printf("page 0");
       - script.execute: redraw
 
 number:
@@ -262,6 +275,14 @@ display:
     id: disp1
     uart_id: tft_uart
     tft_url: !secret nextion_tft_url
+    # Screen off after one minute without touches; a touch wakes it on the Home page.
+    touch_sleep_timeout: 60
+    wake_up_page: 0
+    auto_wake_on_touch: true
+    # nothing can be written while the display sleeps: publish the states again
+    on_wake:
+      then:
+        - script.execute: redraw
     on_setup:
       then:
         - number.set:
@@ -275,7 +296,9 @@ display:
             condition:
               - switch.is_on: alarm_screen
             then:
-              - lambda: id(disp1).send_command_printf("page 9");
+              - lambda: |-
+                  id(disp1).set_touch_sleep_timeout(0);
+                  id(disp1).send_command_printf("page 9");
             else:
               - delay: 3s
               - lambda: id(disp1).send_command_printf("page 0");
